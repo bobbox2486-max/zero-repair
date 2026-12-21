@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZERO.repair 管理</title><style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 16px}label{display:block;margin:12px 0 4px;font-weight:700}input,textarea{width:100%;padding:10px}button{padding:12px 20px;margin-top:16px}</style></head><body>
+<h1>ZERO.repair 管理</h1>
+<p>編集する人が自分のGitHub鍵をその場で入れる形です。鍵はページに埋め込まれていません。</p>
+<label>GitHub鍵（自分のもの）</label><input id="token" type="password" autocomplete="off">
+<label>お知らせ文</label><textarea id="notice" rows="3"></textarea>
+<button id="save">保存して反映</button><p id="msg"></p>
+<script>
+document.getElementById('save').onclick=async()=>{
+ const token=document.getElementById('token').value.trim();
+ const notice=document.getElementById('notice').value;
+ const msg=document.getElementById('msg');
+ if(!token){msg.textContent='鍵を入れてください';return;}
+ const repo='bobbox2486-max/zero-repair', path='notice.txt';
+ const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+ let sha;
+ const get=await fetch(`https://api.github.com/repos/${repo}/contents/${path}`,{headers});
+ if(get.ok){sha=(await get.json()).sha;}
+ const body={message:'Update notice',content:btoa(unescape(encodeURIComponent(notice)))};
+ if(sha)body.sha=sha;
+ const res=await fetch(`https://api.github.com/repos/${repo}/contents/${path}`,{method:'PUT',headers,body:JSON.stringify(body)});
+ msg.textContent=res.ok?'保存しました':'保存できませんでした（鍵の権限を確認）';
+};
+</script></body></html>
